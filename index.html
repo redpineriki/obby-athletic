@@ -58,7 +58,7 @@
   .stageCard { box-sizing:border-box; padding:10px 6px; border-radius:14px; border:3px solid #4a8fe8; background:#f3f9ff; color:#234;
     font-family:inherit; font-size:14px; font-weight:bold; min-height:84px; touch-action:pan-y; }
   .stageCard .n { display:block; font-size:22px; color:#e8552f; }
-  .stageCard .d { display:block; font-size:11px; font-weight:normal; color:#567; margin-top:2px; }
+  .stageCard .d { display:block; font-size:11px; font-weight:normal; color:#567; margin-top:2px; word-break:keep-all; overflow-wrap:anywhere; line-break:strict; text-wrap:balance; }
   .stageCard.done { border-color:#3bb36a; background:#effaf2; }
   @media (max-height:520px) { .panel { padding:10px 14px; } .panel h1{font-size:22px;} .how{font-size:12px;margin-bottom:8px;} .btn{min-height:44px;padding:8px;font-size:17px;} #stageList{max-height:56vh;} }
 </style>
@@ -573,12 +573,21 @@ function setScreen(name) {
 function enterPlay(n) { started = true; prepareStage(n); setScreen('play'); }
 
 let selectFrom = 'title';
+const DESC_PHRASES = {
+  'ジャンプで足場をわたろう': 'ジャンプで|足場を|わたろう',
+  'うごく足場にタイミングよくのろう': 'うごく足場に|タイミングよく|のろう',
+  'おちないように ゆっくり わたろう': 'おちないように ゆっくり わたろう',
+  'まわるバーをジャンプでよけよう': 'まわるバーを|ジャンプで|よけよう',
+  'らせん階段とジャンプでてっぺんへ': 'らせん階段と|ジャンプで|てっぺんへ',
+  'いままでのぜんぶ！ さいごのステージ': 'いままでのぜんぶ！ さいごの|ステージ'
+};
+const descHtml = d => (DESC_PHRASES[d] || d).split('|').join('<wbr>');
 function openSelect(from) {
   selectFrom = from;
   const list = document.getElementById('stageList'); list.innerHTML = '';
   STAGE_META.forEach((m, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'stageCard' + (cleared.has(i + 1) ? ' done' : ''); b.dataset.stage = i + 1;
-    b.innerHTML = '<span class="n">' + (i + 1) + (cleared.has(i + 1) ? ' ★' : '') + '</span>' + m.name + '<span class="d">' + m.desc + '</span>';
+    b.innerHTML = '<span class="n">' + (i + 1) + (cleared.has(i + 1) ? ' ★' : '') + '</span>' + m.name + '<span class="d">' + descHtml(m.desc) + '</span>';
     b.addEventListener('click', () => enterPlay(i + 1));
     list.appendChild(b);
   });
